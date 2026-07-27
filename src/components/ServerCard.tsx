@@ -5,12 +5,10 @@ import { StatusDot } from './ui/StatusDot';
 import { Button } from './ui/Button';
 
 const gameColors: Record<string, string> = {
-  minecraft: 'linear-gradient(135deg, #22c55e, #16a34a)',
-  valheim: 'linear-gradient(135deg, #eab308, #ca8a04)',
+  'minecraft-java': 'linear-gradient(135deg, #22c55e, #16a34a)',
+  'minecraft-bedrock': 'linear-gradient(135deg, #22c55e, #16a34a)',
   terraria: 'linear-gradient(135deg, #6366f1, #4f46e5)',
-  satisfactory: 'linear-gradient(135deg, #f59e0b, #d97706)',
-  palworld: 'linear-gradient(135deg, #ec4899, #db2777)',
-  enshrouded: 'linear-gradient(135deg, #a855f7, #9333ea)',
+  custom: 'linear-gradient(135deg, #a855f7, #9333ea)',
 };
 
 interface ServerCardProps {
@@ -53,7 +51,7 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, onClick }) => {
     <div className="card server-card fade-in" onClick={onClick}>
       <div
         className="server-card-cover accent-bg"
-        style={{ background: gameColors[server.game] || gameColors.minecraft }}
+        style={{ background: gameColors[server.game_slug] || gameColors['minecraft-java'] }}
       >
         <StatusDot status={server.status} />
       </div>
@@ -65,7 +63,7 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, onClick }) => {
           {server.version} · {server.loader}
         </div>
         <div className="server-card-stats">
-          <span>Players: {server.players_online}/{server.players_max}</span>
+          <span>Players: {server.player_count ?? 0}</span>
           {server.address && (
             <span>
               {server.address}:{server.port}

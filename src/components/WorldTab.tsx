@@ -46,26 +46,6 @@ const WorldTab: React.FC<WorldTabProps> = ({ server }) => {
       </div>
 
       <div className="section">
-        <div className="section-title">Backups</div>
-        {server.backups.length === 0 ? (
-          <div style={{ fontSize: 13, color: 'var(--text-muted)', padding: '8px 0' }}>
-            No backups yet
-          </div>
-        ) : (
-          <div className="backup-list">
-            {server.backups.slice().reverse().map((backup) => (
-              <div key={backup.id} className="backup-item">
-                <div className="backup-item-info">
-                  <div className="backup-item-name">{backup.name}</div>
-                  <div className="backup-item-date">{new Date(backup.created_at).toLocaleString()}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="section">
         <div
           className="toggle-row"
           style={{ cursor: 'pointer' }}
@@ -80,7 +60,7 @@ const WorldTab: React.FC<WorldTabProps> = ({ server }) => {
         </div>
         {server.auto_backup && (
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-            Schedule: {server.backup_schedule || 'Every 6 hours'}
+            Interval: every {server.backup_interval} minutes
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import type { ServerDetail, ModrinthResult } from '../types';
+import type { ServerDetail, ModrinthResult, ModInfo } from '../types';
 import { Button } from './ui/Button';
 import { Collapsible } from './ui/Collapsible';
 import { Input } from './ui/Input';
@@ -12,9 +12,16 @@ interface ModsTabProps {
 
 const ModsTab: React.FC<ModsTabProps> = ({ server }) => {
   const { toast } = useToast();
+  const [mods, setMods] = useState<ModInfo[]>([]);
   const [modrinthQuery, setModrinthQuery] = useState('');
   const [modrinthResults, setModrinthResults] = useState<ModrinthResult[]>([]);
   const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    invoke<ModInfo[]>('get_mods', { serverId: server.id })
+      .then((result) => setMods(result ?? []))
+      .catch(() => {});
+  }, [server.id]);
 
   const handleSearchModrinth = useCallback(async () => {
     if (!modrinthQuery.trim()) return;
@@ -22,7 +29,7 @@ const ModsTab: React.FC<ModsTabProps> = ({ server }) => {
     try {
       const results = await invoke<ModrinthResult[]>('search_modrinth', {
         query: modrinthQuery,
-        game: server.game,
+        game: server.game_slug,
         loader: server.loader,
         version: server.version,
       });
@@ -32,13 +39,14 @@ const ModsTab: React.FC<ModsTabProps> = ({ server }) => {
     } finally {
       setSearching(false);
     }
-  }, [modrinthQuery, server.game, server.loader, server.version, toast]);
+  }, [modrinthQuery, server.game_slug, server.loader, server.version, toast]);
 
   const handleRemoveMod = useCallback(
     async (filename: string) => {
       try {
         await invoke('remove_mod', { serverId: server.id, filename });
         toast('Mod removed', 'success');
+        setMods((prev) => prev.filter((m) => m.filename !== filename));
       } catch {
         toast('Failed to remove mod', 'error');
       }
@@ -51,6 +59,8 @@ const ModsTab: React.FC<ModsTabProps> = ({ server }) => {
       try {
         await invoke('install_mod', { serverId: server.id, projectId, versionId });
         toast('Mod installed', 'success');
+        const result = await invoke<ModInfo[]>('get_mods', { serverId: server.id });
+        setMods(result ?? []);
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
         toast(`Failed to install mod: ${msg}`, 'error');
@@ -63,15 +73,15 @@ const ModsTab: React.FC<ModsTabProps> = ({ server }) => {
     <div>
       <div className="section">
         <div className="section-title">
-          Installed Mods ({server.mods.length})
+          Installed Mods ({mods.length})
         </div>
-        {server.mods.length === 0 ? (
+        {mods.length === 0 ? (
           <div style={{ fontSize: 13, color: 'var(--text-muted)', padding: '8px 0' }}>
             No mods installed
           </div>
         ) : (
           <div className="mod-list">
-            {server.mods.map((mod) => (
+            {mods.map((mod) => (
               <div key={mod.filename} className="mod-item">
                 <div>
                   <div className="mod-item-name">{mod.name}</div>

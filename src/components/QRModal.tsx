@@ -5,33 +5,49 @@ import { Button } from './ui/Button';
 interface QRModalProps {
   address: string;
   serverName: string;
+  gameSlug?: string;
+  version?: string;
+  loader?: string;
   onClose: () => void;
 }
 
-const QRModal: React.FC<QRModalProps> = ({ address, serverName, onClose }) => {
+const INVITE_BASE = 'https://AMT-Entertainment.github.io/opengs-invite/';
+
+function buildInviteUrl(props: QRModalProps): string {
+  const params = new URLSearchParams();
+  if (props.gameSlug) params.set('game', props.gameSlug);
+  params.set('name', props.serverName);
+  params.set('addr', props.address);
+  if (props.version) params.set('ver', props.version);
+  if (props.loader) params.set('loader', props.loader);
+  return `${INVITE_BASE}?${params.toString()}`;
+}
+
+const QRModal: React.FC<QRModalProps> = ({ address, serverName, onClose, gameSlug, version, loader }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [message, setMessage] = React.useState('');
+  const inviteUrl = buildInviteUrl({ address, serverName, onClose, gameSlug, version, loader });
 
   useEffect(() => {
-    if (canvasRef.current && address) {
-      QRCode.toCanvas(canvasRef.current, address, {
+    if (canvasRef.current && inviteUrl) {
+      QRCode.toCanvas(canvasRef.current, inviteUrl, {
         width: 256,
         margin: 2,
-        color: { dark: '#000000', light: '#ffffff' },
+        color: { dark: '#ffffff', light: '#00000000' },
       });
     }
-  }, [address]);
+  }, [inviteUrl]);
 
   const handleCopyLink = useCallback(() => {
-    navigator.clipboard.writeText(address);
-  }, [address]);
+    navigator.clipboard.writeText(inviteUrl);
+  }, [inviteUrl]);
 
   const handleShare = useCallback(() => {
-    const shareText = message
-      ? `Join my ${serverName} server!\n${address}\n\n${message}`
-      : `Join my ${serverName} server!\n${address}`;
-    navigator.clipboard.writeText(shareText);
-  }, [address, serverName, message]);
+    const fullMsg = message
+      ? `${inviteUrl}\n\n${message}`
+      : inviteUrl;
+    navigator.clipboard.writeText(fullMsg);
+  }, [inviteUrl, message]);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -44,10 +60,10 @@ const QRModal: React.FC<QRModalProps> = ({ address, serverName, onClose }) => {
         </div>
         <div className="qr-container">
           <canvas ref={canvasRef} className="qr-canvas" />
-          <div className="qr-url">{address}</div>
+          <div className="qr-url">{inviteUrl}</div>
           <textarea
             className="qr-message-input"
-            placeholder="Add a message (optional)"
+            placeholder="Add a message for friends (optional)"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={2}

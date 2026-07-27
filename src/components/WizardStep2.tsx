@@ -52,8 +52,8 @@ const WizardStep2: React.FC<WizardStep2Props> = ({ game, value, onChange }) => {
             onClick={() => onChange(recommended.id)}
           >
             <div>
-              <div className="version-number">{recommended.name}</div>
-              <div className="version-type">{recommended.type}</div>
+              <div className="version-number">{recommended.display}</div>
+              <div className="version-type">{recommended.version_type}</div>
             </div>
             <span style={{ fontSize: 11, color: 'var(--success)' }}>Recommended</span>
           </div>
@@ -70,8 +70,8 @@ const WizardStep2: React.FC<WizardStep2Props> = ({ game, value, onChange }) => {
               onClick={() => onChange(v.id)}
             >
               <div>
-                <div className="version-number">{v.name}</div>
-                <div className="version-type">{v.type}</div>
+                <div className="version-number">{v.display}</div>
+                <div className="version-type">{v.version_type}</div>
               </div>
             </div>
           ))}

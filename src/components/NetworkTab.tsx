@@ -68,7 +68,16 @@ const NetworkTab: React.FC<NetworkTabProps> = ({ server }) => {
         </div>
       </Collapsible>
 
-      {showQR && <QRModal address={address} serverName={server.name} onClose={() => setShowQR(false)} />}
+      {showQR && (
+        <QRModal
+          address={address}
+          serverName={server.name}
+          gameSlug={server.game_slug}
+          version={server.version}
+          loader={server.loader || undefined}
+          onClose={() => setShowQR(false)}
+        />
+      )}
     </div>
   );
 };

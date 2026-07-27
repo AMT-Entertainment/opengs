@@ -9,12 +9,12 @@ interface WizardStep3Props {
 }
 
 const defaultLoaders: LoaderInfo[] = [
-  { type: 'vanilla', label: 'Vanilla', description: 'No mods, pure game experience', available: true },
-  { type: 'fabric', label: 'Fabric', description: 'Lightweight mod loader', available: true },
-  { type: 'forge', label: 'Forge', description: 'Popular mod loader with large mod ecosystem', available: true },
-  { type: 'neoforge', label: 'NeoForge', description: 'Modern fork of Forge', available: true },
-  { type: 'quilt', label: 'Quilt', description: 'Modular mod loader, Fabric-compatible', available: true },
-  { type: 'paper', label: 'Paper', description: 'High-performance Minecraft server software', available: true },
+  { id: 'vanilla', name: 'Vanilla', description: 'No mods, pure game experience', available: true },
+  { id: 'fabric', name: 'Fabric', description: 'Lightweight mod loader', available: true },
+  { id: 'forge', name: 'Forge', description: 'Popular mod loader with large mod ecosystem', available: true },
+  { id: 'neoforge', name: 'NeoForge', description: 'Modern fork of Forge', available: true },
+  { id: 'quilt', name: 'Quilt', description: 'Modular mod loader, Fabric-compatible', available: true },
+  { id: 'paper', name: 'Paper', description: 'High-performance Minecraft server software', available: true },
 ];
 
 const WizardStep3: React.FC<WizardStep3Props> = ({ value, onChange }) => {
@@ -39,14 +39,14 @@ const WizardStep3: React.FC<WizardStep3Props> = ({ value, onChange }) => {
       <div className="loader-list">
         {loaders.map((loader) => (
           <div
-            key={loader.type}
-            className={`loader-item ${value === loader.type ? 'selected' : ''} ${!loader.available ? 'disabled' : ''}`}
-            onClick={() => loader.available && onChange(loader.type)}
+            key={loader.id}
+            className={`loader-item ${value === loader.id ? 'selected' : ''} ${!loader.available ? 'disabled' : ''}`}
+            onClick={() => loader.available && onChange(loader.id as LoaderType)}
             style={!loader.available ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
           >
             <div className="loader-item-radio" />
             <div>
-              <div className="loader-item-name">{loader.label}</div>
+              <div className="loader-item-name">{loader.name}</div>
               <div className="loader-item-desc">{loader.description}</div>
             </div>
           </div>

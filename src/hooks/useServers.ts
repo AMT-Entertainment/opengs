@@ -39,7 +39,7 @@ export function useServers() {
           setServers((prev) =>
             prev.map((s) =>
               s.id === event.payload.server_id
-                ? { ...s, status: event.payload.status, players_online: event.payload.players_online ?? s.players_online }
+                ? { ...s, status: event.payload.status }
                 : s
             )
           );

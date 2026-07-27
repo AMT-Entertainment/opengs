@@ -1,10 +1,28 @@
 import React, { useReducer, useEffect, useCallback } from 'react';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
-import type { AppState, AppAction, ServerStatus } from './types';
+import type { ServerStatus, ServerSummary } from './types';
 import { ToastProvider } from './components/ui/Toast';
 import Dashboard from './components/Dashboard';
 import CreateWizard from './components/CreateWizard';
 import ServerDetail from './components/ServerDetail';
+
+type ViewState = 'dashboard' | 'wizard' | 'server';
+
+interface AppState {
+  view: ViewState;
+  selectedServerId: string | null;
+  servers: ServerSummary[];
+  serversLoading: boolean;
+  serversError: string | null;
+}
+
+type AppAction =
+  | { type: 'SET_VIEW'; view: ViewState }
+  | { type: 'SELECT_SERVER'; serverId: string }
+  | { type: 'SET_SERVERS'; servers: ServerSummary[] }
+  | { type: 'SET_SERVERS_LOADING'; loading: boolean }
+  | { type: 'SET_SERVERS_ERROR'; error: string }
+  | { type: 'UPDATE_SERVER_STATUS'; serverId: string; status: ServerStatus };
 
 const initialState: AppState = {
   view: 'dashboard',
@@ -28,9 +46,7 @@ function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, serversError: action.error, serversLoading: false };
     case 'UPDATE_SERVER_STATUS': {
       const servers = state.servers.map((s) =>
-        s.id === action.serverId
-          ? { ...s, status: action.status, players_online: action.players_online ?? s.players_online }
-          : s
+        s.id === action.serverId ? { ...s, status: action.status } : s
       );
       return { ...state, servers };
     }
@@ -52,7 +68,6 @@ function App() {
             type: 'UPDATE_SERVER_STATUS',
             serverId: event.payload.server_id,
             status: event.payload.status,
-            players_online: event.payload.players_online,
           });
         }
       );

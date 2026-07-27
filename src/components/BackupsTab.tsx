@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import type { ServerDetail } from '../types';
+import type { ServerDetail, Backup } from '../types';
 import { Button } from './ui/Button';
 import { useToast } from './ui/Toast';
 
@@ -17,11 +17,20 @@ const formatSize = (bytes: number): string => {
 
 const BackupsTab: React.FC<BackupsTabProps> = ({ server }) => {
   const { toast } = useToast();
+  const [backups, setBackups] = useState<Backup[]>([]);
+
+  useEffect(() => {
+    invoke<Backup[]>('get_backups', { serverId: server.id })
+      .then((result) => setBackups(result ?? []))
+      .catch(() => {});
+  }, [server.id]);
 
   const handleCreateBackup = useCallback(async () => {
     try {
       await invoke('create_backup', { serverId: server.id });
       toast('Backup created', 'success');
+      const result = await invoke<Backup[]>('get_backups', { serverId: server.id });
+      setBackups(result ?? []);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       toast(`Backup failed: ${msg}`, 'error');
@@ -59,6 +68,7 @@ const BackupsTab: React.FC<BackupsTabProps> = ({ server }) => {
       try {
         await invoke('delete_backup', { serverId: server.id, backupId });
         toast('Backup deleted', 'success');
+        setBackups((prev) => prev.filter((b) => b.id !== backupId));
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
         toast(`Delete failed: ${msg}`, 'error');
@@ -85,7 +95,7 @@ const BackupsTab: React.FC<BackupsTabProps> = ({ server }) => {
         </div>
         {server.auto_backup && (
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-            Schedule: {server.backup_schedule}
+            Interval: every {server.backup_interval} minutes
           </div>
         )}
       </div>
@@ -93,25 +103,24 @@ const BackupsTab: React.FC<BackupsTabProps> = ({ server }) => {
       <div className="section">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <div className="section-title" style={{ margin: 0 }}>
-            Backups ({server.backups.length})
+            Backups ({backups.length})
           </div>
           <Button variant="primary" size="sm" onClick={handleCreateBackup}>
             Create Backup
           </Button>
         </div>
-        {server.backups.length === 0 ? (
+        {backups.length === 0 ? (
           <div style={{ fontSize: 13, color: 'var(--text-muted)', padding: '8px 0' }}>
             No backups yet
           </div>
         ) : (
           <div className="backup-list">
-            {server.backups.slice().reverse().map((backup) => (
+            {[...backups].reverse().map((backup) => (
               <div key={backup.id} className="backup-item">
                 <div className="backup-item-info">
-                  <div className="backup-item-name">{backup.name}</div>
+                  <div className="backup-item-name">{backup.path.split('/').pop() || backup.id}</div>
                   <div className="backup-item-date">
-                    {new Date(backup.created_at).toLocaleString()} · {formatSize(backup.size_bytes)} ·{' '}
-                    {backup.type}
+                    {new Date(backup.created_at).toLocaleString()} · {formatSize(backup.size_bytes)}
                   </div>
                 </div>
                 <div className="backup-item-actions">

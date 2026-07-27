@@ -8,12 +8,10 @@ interface GameOption {
 }
 
 const games: GameOption[] = [
-  { slug: 'minecraft', name: 'Minecraft', icon: '⛏' },
-  { slug: 'valheim', name: 'Valheim', icon: '🛡' },
+  { slug: 'minecraft-java', name: 'Minecraft Java', icon: '⛏' },
+  { slug: 'minecraft-bedrock', name: 'Minecraft Bedrock', icon: '🧱' },
   { slug: 'terraria', name: 'Terraria', icon: '🗡' },
-  { slug: 'satisfactory', name: 'Satisfactory', icon: '🏭' },
-  { slug: 'palworld', name: 'Palworld', icon: '🔵' },
-  { slug: 'enshrouded', name: 'Enshrouded', icon: '🌑' },
+  { slug: 'custom', name: 'Custom', icon: '⚙' },
 ];
 
 interface WizardStep1Props {

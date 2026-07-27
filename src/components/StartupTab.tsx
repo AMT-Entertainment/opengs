@@ -14,16 +14,12 @@ interface StartupTabProps {
 
 const StartupTab: React.FC<StartupTabProps> = ({ server, onUpdate }) => {
   const [ramMb, setRamMb] = useState(server.ram_mb);
-  const [javaPath, setJavaPath] = useState(server.java_path || '');
-  const [jvmArgs, setJvmArgs] = useState(server.jvm_args || '');
+  const [javaPath, setJavaPath] = useState('');
+  const [jvmArgs, setJvmArgs] = useState('');
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
-  const [propsText, setPropsText] = useState(
-    Object.entries(server.server_properties || {})
-      .map(([k, v]) => `${k}=${v}`)
-      .join('\n')
-  );
+  const [propsText, setPropsText] = useState('');
 
   const handleSave = useCallback(async () => {
     setSaving(true);

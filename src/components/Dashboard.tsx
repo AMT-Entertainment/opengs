@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import type { ServerSummary, AppAction } from '../types';
+import type { ServerSummary } from '../types';
 import { Spinner } from './ui/Spinner';
 import { Button } from './ui/Button';
 import ServerCard from './ServerCard';
@@ -11,7 +11,7 @@ interface DashboardProps {
   error: string | null;
   onSelectServer: (id: string) => void;
   onCreateServer: () => void;
-  dispatch: React.Dispatch<AppAction>;
+  dispatch: React.Dispatch<any>;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({

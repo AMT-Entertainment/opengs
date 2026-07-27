@@ -6,12 +6,10 @@ interface WizardStep6Props {
 }
 
 const gameLabels: Record<string, string> = {
-  minecraft: 'Minecraft',
-  valheim: 'Valheim',
+  'minecraft-java': 'Minecraft Java',
+  'minecraft-bedrock': 'Minecraft Bedrock',
   terraria: 'Terraria',
-  satisfactory: 'Satisfactory',
-  palworld: 'Palworld',
-  enshrouded: 'Enshrouded',
+  custom: 'Custom',
 };
 
 const loaderLabels: Record<string, string> = {
@@ -32,7 +30,7 @@ const WizardStep6: React.FC<WizardStep6Props> = ({ config }) => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="card">
           <div className="section-title">Game</div>
-          <div style={{ fontSize: 14 }}>{gameLabels[config.game] || config.game}</div>
+          <div style={{ fontSize: 14 }}>{gameLabels[config.game_slug] || config.game_slug}</div>
         </div>
 
         <div className="card">
@@ -42,7 +40,7 @@ const WizardStep6: React.FC<WizardStep6Props> = ({ config }) => {
 
         <div className="card">
           <div className="section-title">Loader</div>
-          <div style={{ fontSize: 14 }}>{loaderLabels[config.loader] || config.loader}</div>
+          <div style={{ fontSize: 14 }}>{config.loader ? (loaderLabels[config.loader] || config.loader) : 'Vanilla'}</div>
         </div>
 
         <div className="card">
@@ -55,13 +53,6 @@ const WizardStep6: React.FC<WizardStep6Props> = ({ config }) => {
           <div style={{ fontSize: 14 }}>{config.ram_mb} MB ({Math.round(config.ram_mb / 1024)} GB)</div>
         </div>
 
-        <div className="card">
-          <div className="section-title">Network</div>
-          <div style={{ fontSize: 14, textTransform: 'capitalize' }}>
-            {config.network_method}
-            {config.upnp_enabled ? ' · UPnP Enabled' : ''}
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -107,7 +107,7 @@ const ServerDetail: React.FC<ServerDetailProps> = ({ serverId, onBack }) => {
   };
 
   return (
-    <div className="server-detail" data-accent={server.game}>
+    <div className="server-detail" data-accent={server.game_slug}>
       <div className="server-detail-header">
         <Button variant="ghost" onClick={onBack}>
           ← Back
@@ -117,8 +117,7 @@ const ServerDetail: React.FC<ServerDetailProps> = ({ serverId, onBack }) => {
           <div className="server-detail-name">{server.name}</div>
           <div className="server-detail-meta">
             <span>{server.version} · {server.loader}</span>
-            {server.status === 'running' && <span>Uptime: {formatUptime(server.uptime_seconds)}</span>}
-            <span>Players: {server.players_online}/{server.players_max}</span>
+            <span>Players: {server.player_count ?? 0}</span>
           </div>
         </div>
         <div className="server-detail-actions">

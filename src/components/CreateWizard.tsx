@@ -1,21 +1,20 @@
 import React, { useState, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import type { CreateServerConfig, GameSlug, LoaderType, AppAction } from '../types';
+import type { CreateServerConfig, GameSlug } from '../types';
 import { Button } from './ui/Button';
 import { useToast } from './ui/Toast';
 import WizardStep1 from './WizardStep1';
 import WizardStep2 from './WizardStep2';
 import WizardStep3 from './WizardStep3';
 import WizardStep4 from './WizardStep4';
-import WizardStep5 from './WizardStep5';
 import WizardStep6 from './WizardStep6';
 
-const TOTAL_STEPS = 6;
+const TOTAL_STEPS = 5;
 
 interface CreateWizardProps {
   onComplete: () => void;
   onCancel: () => void;
-  dispatch: React.Dispatch<AppAction>;
+  dispatch: React.Dispatch<any>;
 }
 
 const CreateWizard: React.FC<CreateWizardProps> = ({ onComplete, onCancel, dispatch }) => {
@@ -23,13 +22,12 @@ const CreateWizard: React.FC<CreateWizardProps> = ({ onComplete, onCancel, dispa
   const { toast } = useToast();
 
   const [config, setConfig] = useState<CreateServerConfig>({
-    game: '' as GameSlug,
+    name: '',
+    game_slug: '' as GameSlug,
     version: '',
     loader: 'vanilla',
-    name: '',
     ram_mb: 2048,
-    network_method: 'playit',
-    upnp_enabled: false,
+    port: 25565,
   });
 
   const updateConfig = useCallback(<K extends keyof CreateServerConfig>(key: K, value: CreateServerConfig[K]) => {
@@ -74,9 +72,9 @@ const CreateWizard: React.FC<CreateWizardProps> = ({ onComplete, onCancel, dispa
       </div>
 
       <div className="wizard-body">
-        {step === 0 && <WizardStep1 value={config.game} onChange={(v) => updateConfig('game', v)} />}
-        {step === 1 && <WizardStep2 game={config.game} value={config.version} onChange={(v) => updateConfig('version', v)} />}
-        {step === 2 && <WizardStep3 value={config.loader} onChange={(v) => updateConfig('loader', v)} />}
+        {step === 0 && <WizardStep1 value={config.game_slug} onChange={(v) => updateConfig('game_slug', v)} />}
+        {step === 1 && <WizardStep2 game={config.game_slug} value={config.version} onChange={(v) => updateConfig('version', v)} />}
+        {step === 2 && <WizardStep3 value={config.loader as any} onChange={(v) => updateConfig('loader', v)} />}
         {step === 3 && (
           <WizardStep4
             name={config.name}
@@ -85,19 +83,7 @@ const CreateWizard: React.FC<CreateWizardProps> = ({ onComplete, onCancel, dispa
             onRamChange={(v) => updateConfig('ram_mb', v)}
           />
         )}
-        {step === 4 && (
-          <WizardStep5
-            method={config.network_method}
-            upnp={config.upnp_enabled}
-            onMethodChange={(v) => updateConfig('network_method', v)}
-            onUpnpChange={(v) => updateConfig('upnp_enabled', v)}
-            customDomain={config.custom_domain}
-            onCustomDomainChange={(v) => updateConfig('custom_domain', v)}
-            playitToken={config.playit_token}
-            onPlayitTokenChange={(v) => updateConfig('playit_token', v)}
-          />
-        )}
-        {step === 5 && <WizardStep6 config={config} />}
+        {step === 4 && <WizardStep6 config={config} />}
       </div>
 
       <div className="wizard-footer">
@@ -109,7 +95,7 @@ const CreateWizard: React.FC<CreateWizardProps> = ({ onComplete, onCancel, dispa
             variant="primary"
             onClick={handleNext}
             disabled={
-              (step === 0 && !config.game) ||
+              (step === 0 && !config.game_slug) ||
               (step === 1 && !config.version) ||
               (step === 3 && !config.name.trim())
             }
